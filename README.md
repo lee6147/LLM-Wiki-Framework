@@ -11,6 +11,8 @@ reference-lab/      가상 연습과 대조 결과
 tools/              읽기 전용 검사와 테스트
 ```
 
+루트 `archives/`는 사용자 보관함이고, 중앙 `Archive/`는 중앙 자료실이며, `archived`는 종료 상태입니다. `reference-lab/`는 연습이고 시작 경로가 아닙니다. `git status`에 새 노트가 안 보이는 것은 `.gitignore`의 `*`가 의도한 기본 제외입니다.
+
 ## 시작
 
 1. `git clone https://github.com/lee6147/LLM-Wiki-Framework.git`

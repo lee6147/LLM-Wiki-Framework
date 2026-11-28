@@ -106,6 +106,35 @@ class VerifyTests(unittest.TestCase):
         self.write('central-vault/Ark/기록-인사이트/Daily/a.md', marker + '\nbody\n%%[end]%%')
         self.assertEqual(self.run_check().returncode, 0)
 
+    def test_synced_session_requires_central_marker(self):
+        marker = '%%[session:2026-01-01-1200-sample-work]%%'
+        self.write('projects/sample/Calendar/Daily/a.md', marker + '\n[hub:synced]\nbody\n%%[end]%%')
+        self.assertIn('hub-sync', self.run_check().stdout)
+        self.write('central-vault/Ark/기록-인사이트/Daily/a.md', marker + '\nbody\n%%[end]%%')
+        self.assertEqual(self.run_check().returncode, 0, self.run_check().stdout)
+
+    def test_pending_session_can_omit_central_copy(self):
+        marker = '%%[session:2026-01-01-1200-sample-work]%%'
+        self.write('projects/sample/Calendar/Daily/a.md', marker + '\n[hub:pending]\nbody\n%%[end]%%')
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_archived_and_archive_dailies_reject_markers(self):
+        self.write('central-vault/VAULT_REGISTRY.md', '| ID | 유형 | 볼트 경로 | 상태 | 설명 |\n| --- | --- | --- | --- | --- |\n| sample | project | `../projects/sample` | archived | 예제 |\n| shelf | archive | `../archives/shelf` | active | 예제 |\n')
+        self.write('projects/sample/PROJECT.md', '- ID: `sample`\n- 상태: `archived`\n')
+        self.write('archives/shelf/VAULT.md', '- ID: `shelf`\n- 상태: `active`\n')
+        (self.root / 'archives/shelf/raw').mkdir(parents=True)
+        (self.root / 'archives/shelf/wiki').mkdir(parents=True)
+        marker = '%%[diary:2026-01-01.md:sample]%%\nnote\n%%[end]%%'
+        self.write('projects/sample/Calendar/Daily/a.md', marker)
+        self.assertIn('marker-route', self.run_check().stdout)
+        self.write('projects/sample/Calendar/Daily/a.md', '')
+        self.write('archives/shelf/Calendar/Daily/a.md', '%%[diary:2026-01-01.md:shelf]%%\nnote\n%%[end]%%')
+        self.assertIn('marker-route', self.run_check().stdout)
+
+    def test_marker_outside_daily_is_rejected(self):
+        self.write('projects/sample/Calendar/Weekly/2026-W01.md', '%%[session:2026-01-01-1200-sample-work]%%\nnote\n%%[end]%%')
+        self.assertIn('marker-route', self.run_check().stdout)
+
     def test_nested_or_incomplete_recording_block_fails(self):
         path = 'projects/sample/Calendar/Daily/a.md'
         self.write(path, '%%[diary:a.md:sample]%%\nold\n%%[session:other]%%\nother\n%%[end]%%')

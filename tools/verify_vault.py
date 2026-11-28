@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 TASK_STATES = {'todo', 'doing', 'done', 'paused'}
 PROJECT_STATES = {'candidate', 'active', 'archived'}
+MARKER = re.compile(r'%%\[(?:(?P<kind>diary|session):(?P<label>[^\]\n]+)|end)\]%%')
 SECRET = re.compile(r'(?:gh[pousr]_|github_pat_|sk-(?:proj-)?)[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:api_key|access_token|password|secret_key)\s*[:=]\s*[\"\x27]?[A-Za-z0-9_+/=.-]{12,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[A-Za-z0-9_-]{35}', re.I)
 PRIVATE_PATH = re.compile(r'[A-Z]:[\\/]Users[\\/]|[/](?:Users|home)[/][^/\s]+[/]', re.I)
 
@@ -78,7 +79,7 @@ def verify(root, public=False):
             if not target.is_dir():
                 fail('registry-path', pid)
                 continue
-            projects.append(target)
+            projects.append((target, kind, state))
             required = ('Calendar/Daily', 'Calendar/Weekly', 'Calendar/Monthly', 'Action/Tasks', 'raw', 'wiki', 'outputs') if kind == 'project' else ('raw', 'wiki')
             for directory in required:
                 if not (target / directory).is_dir():
@@ -89,7 +90,8 @@ def verify(root, public=False):
             if safe_file(project) and f'- 상태: `{state}`' not in project.read_text(encoding='utf-8'):
                 fail('project-state-mismatch', pid)
 
-    for vault in [hub, lab, *projects]:
+    central_sessions = set()
+    for vault, role, vault_state in [(hub, 'central', None), (lab, 'lab', None), *projects]:
         markers = set()
         for path in vault.rglob('*'):
             if path.is_symlink():
@@ -101,24 +103,36 @@ def verify(root, public=False):
                 fail('file-boundary', path.name)
                 continue
             rel = path.relative_to(vault)
-            if any(x in rel.parts for x in ('_TEMPLATES_', '.agents', '.obsidian', '일기-원본')):
+            if path.name == 'VAULT_WORKFLOW.md' or any(x in rel.parts for x in ('_TEMPLATES_', '.agents', '.obsidian', '일기-원본')):
                 continue
             text = path.read_text(encoding='utf-8')
             text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
-            is_daily = rel.parts[:2] == ('Calendar', 'Daily') or rel.parts[:3] == ('Ark', '기록-인사이트', 'Daily')
-            record_text = text if is_daily else ''
-            open_block = False
-            for token in re.findall(r'%%\[(?:(?:diary|session):[^\]\n]+|end)\]%%', record_text):
-                ending = token == '%%[end]%%'
-                if ending and not open_block or not ending and open_block:
-                    fail('marker-boundary', path.relative_to(root))
-                open_block = not ending
-            if open_block:
+            project_daily = role == 'project' and vault_state == 'active' and rel.parts[:2] == ('Calendar', 'Daily')
+            central_daily = role == 'central' and rel.parts[:3] == ('Ark', '기록-인사이트', 'Daily')
+            open_marker = None
+            block_at = None
+            for match in MARKER.finditer(text):
+                if match.group('kind'):
+                    if open_marker:
+                        fail('marker-boundary', path.relative_to(root))
+                    open_marker = f"%%[{match.group('kind')}:{match.group('label')}]%%"
+                    block_at = match.end()
+                    if open_marker in markers:
+                        fail('duplicate-marker', path.relative_to(root))
+                    markers.add(open_marker)
+                    allowed = (project_daily or (central_daily and match.group('kind') == 'session'))
+                    if not allowed:
+                        fail('marker-route', path.relative_to(root))
+                    elif central_daily:
+                        central_sessions.add(open_marker)
+                else:
+                    if not open_marker:
+                        fail('marker-boundary', path.relative_to(root))
+                    elif project_daily and '[hub:synced]' in text[block_at:match.start()] and open_marker not in central_sessions:
+                        fail('hub-sync', path.relative_to(root))
+                    open_marker = None
+            if open_marker:
                 fail('marker-boundary', path.relative_to(root))
-            for marker in re.findall(r'%%\[(?:diary|session):[^\]\n]+\]%%', record_text):
-                if marker in markers:
-                    fail('duplicate-marker', path.relative_to(root))
-                markers.add(marker)
             if rel.parts[:2] in [('Action', 'Tasks'), ('Lab', 'Tasks')]:
                 match = re.search(r'\A---\r?\n(.*?)\r?\n---', text, re.S)
                 state = re.search(r'^status:\s*(\S+)\s*$', match[1], re.M) if match else None
