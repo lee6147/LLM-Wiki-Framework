@@ -1,0 +1,8 @@
+**/.git/
+**/.obsidian/
+**/__pycache__/
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.agents/teamwork/
