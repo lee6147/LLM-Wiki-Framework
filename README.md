@@ -13,16 +13,15 @@
 처음 보시는 분은 **"중앙 1개 + 기준점 1개 + 내가 추가하는 볼트들"**로 이해하시면 됩니다.
 
 ```mermaid
-flowchart LR
-    LAB["LLM-WIKI-LAB/\n(규칙 · 양식 창고)"]
-    HUB["central-vault/\n(내 일기 · 등록부 · 통합 리뷰)"]
-    PROJ["projects/<이름>/\n(진행 중인 프로젝트)"]
-    ARCH["archives/<이름>/\n(단순 자료 보관함)"]
+flowchart TB
+    LAB["LLM-WIKI-LAB/<br/>규칙 · 양식 창고"]
+    HUB["central-vault/<br/>일기 · 등록부 · 통합 리뷰"]
+    PROJ["projects/&lt;이름&gt;/<br/>진행 중인 프로젝트"]
+    ARCH["archives/&lt;이름&gt;/<br/>단순 자료 보관함"]
 
-    LAB -. "빈 양식 복사" .-> PROJ
-    LAB -. "빈 양식 복사" .-> ARCH
-    HUB -- "일기 중 업무만 발췌 (/diary-route)" --> PROJ
-    PROJ -- "작업 요약 보고 (/log)" --> HUB
+    LAB -.->|양식 복사| PROJ
+    LAB -.->|양식 복사| ARCH
+    HUB <-->|/diary-route<br/>/log| PROJ
 ```
 
 - **`central-vault/` (중앙 허브)**: 내 기준, 일기 원문, 어떤 프로젝트가 있는지 적는 등록부(`VAULT_REGISTRY.md`), 전체 통합 리뷰가 모이는 곳입니다.
@@ -98,35 +97,41 @@ LLM-Wiki-Framework/
 ```mermaid
 sequenceDiagram
     actor User as 사용자
-    participant Hub as central-vault (중앙)
-    participant AI as AI 에이전트
-    participant Proj as projects/<active> (프로젝트)
+    participant Hub as central-vault
+    participant AI as AI
+    participant Proj as projects
 
-    Note over User,Proj: ① /diary-route (중앙 일기 → active 프로젝트 발췌)
-    User->>Hub: 일기 원문 보존 (일기-원본/YYYY-MM-DD.md)
-    AI->>Hub: 원문 읽기 + VAULT_REGISTRY.md 확인
-    AI->>User: active 프로젝트별 업무 사실 분류표 제안 (사적 정보 제외)
-    User->>AI: 발췌 초안 승인
-    AI->>Proj: Calendar/Daily/YYYY-MM-DD.md에 %%[diary:...]%% 블록 기록
+    Note over User,Proj: ① /diary-route
+    User->>Hub: 일기 원문 보존
+    AI->>Hub: 등록부 확인
+    AI->>User: 업무 사실만 제안
+    User->>AI: 발췌 승인
+    AI->>Proj: Daily에 diary 기록
 
-    Note over User,Proj: ② /log (active 프로젝트 작업 → 중앙 세션 보고)
-    AI->>Proj: 실제 작업·산출물 확인 후 2~3줄 요약 제안
-    User->>AI: 보고 초안 승인
-    AI->>Proj: Daily에 %%[session:...]%% + [hub:pending] 기록
-    AI->>Hub: Daily에 [ID] 말머리 + 동일 %%[session:...]%% 기록
-    AI->>Hub: 중앙 파일 재읽기(반영 확인)
-    AI->>Proj: 확인 완료 시 [hub:pending] -> [hub:synced] 전환 (실패 시 pending 유지)
+    Note over User,Proj: ② /log
+    AI->>Proj: 작업 요약 제안
+    User->>AI: 보고 승인
+    AI->>Proj: session · pending
+    AI->>Hub: 같은 session 기록
+    AI->>Hub: 반영 확인
+    AI->>Proj: pending을 synced로
 ```
 
 ### 3.2 지식 축적 · 질의 · 점검 루프 (`/ingest` · `/query` · `/lint`)
 
 ```mermaid
-flowchart LR
-    RAW["원자료 보존\nraw/ (덮어쓰기 금지)"] -- "/ingest" --> WIKI["근거 위키 정리\nwiki/ + INDEX.md + log.md"]
-    WIKI -- "/query\n색인 -> 위키 -> 원자료" --> ANS["출처·위치·확신 수준 포함 답변\n(근거 없으면 모름/불확실)"]
-    WIKI -- "/lint" --> CHECK["읽기 전용 진단\n링크·중복·모순·등록부 점검"]
-    CHECK -. "사용자 선택 항목만 수정" .-> WIKI
-    WIKI -. "실제 기록·산출물 근거" .-> REV["실행·태스크·주간/월간 리뷰\nAction/Tasks · Calendar · Reviews"]
+flowchart TB
+    RAW["raw/<br/>원자료 보존"]
+    WIKI["wiki/<br/>INDEX · log"]
+    ANS["/query 답변<br/>출처 · 확신 수준"]
+    CHECK["/lint 진단<br/>링크 · 중복 · 모순"]
+    REV["리뷰<br/>Tasks · Calendar"]
+
+    RAW -->|/ingest| WIKI
+    WIKI --> ANS
+    WIKI --> CHECK
+    CHECK -.->|선택만 수정| WIKI
+    WIKI -.->|기록 근거| REV
 ```
 
 ### 3.3 볼트 유형과 수명주기
