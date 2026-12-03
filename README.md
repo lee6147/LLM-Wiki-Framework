@@ -158,8 +158,12 @@ flowchart TB
 1. **저장소 복제**
    ```bash
    git clone https://github.com/lee6147/LLM-Wiki-Framework.git
+   cd LLM-Wiki-Framework
    ```
-2. **원격 연결 분리 (개인화 전 필수)**
+2. **원격 연결 분리 (개인용 복사본만)**
+
+   복제한 폴더에서, 개인 노트나 자료를 추가하기 전에 실행하세요. 이 공개 저장소에 변경사항을 푸시할 작업용 복제본이라면 이 단계를 건너뛰세요.
+
    ```bash
    git remote remove origin
    ```
@@ -176,6 +180,7 @@ flowchart TB
    - 프로젝트 생성 예시:
      > "프로젝트 이름과 ID는 제가 정하겠습니다. LAB의 `project-vault` 양식으로 만들고 등록 초안을 보여 주세요."
    - 보관함은 `archive-vault` 양식을 사용합니다.
+   - 실제 자료를 넣기 전에 [가상 연습](reference-lab/README.md)으로 전체 흐름을 따라 해볼 수 있습니다.
 
 볼트 구조가 어긋났다면 AI에게 “이 볼트를 LAB 기준으로 점검하고, 영향받는 경로와 수정안을 먼저 보여 주세요”라고 요청하세요. AI는 [LAB 구조 점검 기준](LLM-WIKI-LAB/FRAMEWORK.md#구조-점검-기준)과 [중앙 재정렬 절차](central-vault/VAULT_WORKFLOW.md#구조-설계와-재정렬)를 따릅니다.
 
