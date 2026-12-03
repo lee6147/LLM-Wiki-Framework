@@ -2,6 +2,16 @@
 
 중앙 볼트(`central-vault/`)와 고정 운영 기준점(`LLM-WIKI-LAB/`)을 받은 뒤, 자신의 프로젝트(`projects/`)와 자료 보관함(`archives/`)을 추가해 운영하는 **한국어 AI 보조 지식 관리 시작 틀**입니다.
 
+파일 접근 가능한 AI가 같은 운영 규칙을 읽고 자료 정리·질의·기록을 돕도록 구성했습니다. 도구별 진입 문서는 다음과 같습니다.
+
+| 사용 도구 | 진입 문서 | 읽을 운영 규칙 |
+| --- | --- | --- |
+| Codex 등 `AGENTS.md`를 사용하는 도구 | [AGENTS.md](AGENTS.md) | 공통 규칙 본문 → LAB 기준 → 대상 볼트 지침 |
+| Claude Code | [CLAUDE.md](CLAUDE.md) | `@AGENTS.md`로 같은 공통 규칙 참조 |
+| Gemini CLI | [GEMINI.md](GEMINI.md) | `@AGENTS.md`로 같은 공통 규칙 참조 |
+
+다른 AI에도 `AGENTS.md`를 먼저 읽도록 요청할 수 있습니다. 실제 파일 읽기·쓰기 권한과 지침 로딩 여부는 사용 도구에서 확인합니다. Gemini CLI용 추가 파일 접근 설정은 [5절](#5-ai-파일-접근과-git-공개-범위)에 설명합니다.
+
 - 개인 주제·프로젝트·강의·논문·데이터셋은 제공하지 않습니다.
 - 문서·양식·검증 도구는 새로 작성했으며 MIT 라이선스를 적용합니다.
 - `/ingest`, `/query`, `/lint`, `/log`, `/diary-route`는 **AI 보조 절차 이름**이며 자동 명령이나 백그라운드 실행기를 설치하지 않습니다. 모든 볼트 간 전달은 사용자 확인 후 진행합니다.
@@ -48,10 +58,11 @@ flowchart TB
 LLM-Wiki-Framework/
 │
 ├── [진입점 & 보안 설정]
-│   ├── AGENTS.md                         ← AI가 가장 먼저 읽는 공통 진입점
-│   ├── CLAUDE.md / GEMINI.md             ← 각 AI 도구용 진입점 (@AGENTS.md 참조)
+│   ├── AGENTS.md                         ← Codex 등의 진입점이자 공통 운영 규칙
+│   ├── CLAUDE.md                         ← Claude Code 진입점 (@AGENTS.md 참조)
+│   ├── GEMINI.md                         ← Gemini CLI 진입점 (@AGENTS.md 참조)
 │   ├── .gitignore                        ← 새 개인 노트를 기본 제외('*')해 Git 유출 방지
-│   └── .gemini/settings.json, .geminiignore  ← AI는 개인 노트를 읽되 인증정보·기기 설정은 차단
+│   └── .gemini/settings.json, .geminiignore  ← Gemini CLI용 파일 읽기 범위 설정
 │
 ├── [① 내 중심: central-vault/]           ← 매일 일기를 쓰고 전체 현황을 보는 중앙 허브
 │   ├── VAULT_REGISTRY.md                 ← 내가 만든 프로젝트·보관함 목록표 (초기 비어 있음)
@@ -173,7 +184,8 @@ flowchart TB
    - `central-vault/`와 `LLM-WIKI-LAB/`을 각각 기존 폴더로 엽니다.
    - 새 프로젝트·보관함도 생성한 폴더를 각각 별도 볼트로 엽니다. 기기 설정은 각자 만듭니다.
 4. **AI 진입점 지정**
-   - AI는 저장소 루트에서 시작해 [AGENTS.md](AGENTS.md)와 [고정 기준점](LLM-WIKI-LAB/FRAMEWORK.md)을 먼저 읽게 합니다.
+   - 저장소 루트에서 사용하는 AI의 진입 문서(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`)를 읽게 합니다. 세 진입 문서는 `AGENTS.md`의 공통 운영 규칙으로 연결됩니다.
+   - 공통 규칙에 따라 [고정 기준점](LLM-WIKI-LAB/FRAMEWORK.md)과 대상 볼트의 `AGENTS.md`를 읽게 합니다.
    - 대상 볼트에 필요한 권한을 직접 부여합니다.
 5. **첫 프로젝트 또는 보관함 만들기**
    - 초기에 등록된 프로젝트나 보관함은 없습니다. LAB 전체를 프로젝트로 복사하지 않습니다.
@@ -186,14 +198,20 @@ flowchart TB
 
 ---
 
-## 5. Gemini와 파일 접근 (Git vs AI 분리)
+## 5. AI 파일 접근과 Git 공개 범위
 
 이 저장소는 **"AI가 개인 노트를 읽는 범위"**와 **"Git에 공개·추적되는 범위"**를 별도로 관리합니다.
+
+모든 AI 도구에서 작업 대상 폴더의 읽기·쓰기 권한을 확인합니다. `CLAUDE.md`·`AGENTS.md`·`GEMINI.md`는 작업 규칙을 전달하며, 파일 접근 권한은 도구에서 설정합니다.
 
 | 계층 | 설정 파일 | 동작 방식 |
 | --- | --- | --- |
 | **Git 추적/공개 범위** | `.gitignore`, `tools/PUBLIC_FILES.txt` | `*`로 새 개인 노트를 기본 제외하고, 검토된 공개 파일만 화이트리스트로 추적 |
 | **Gemini CLI 읽기 범위** | `.gemini/settings.json`, `.geminiignore` | `respectGitIgnore: false`로 개인 기록을 읽을 수 있게 하되, `.geminiignore`에서 인증정보(`.env`, `*.key`, `*.pem`)와 기기 상태(`.obsidian/`, `.git/`)를 별도 제외 |
+
+### Gemini CLI 설정 예시 확인
+
+위 표의 Gemini CLI 설정은 함께 제공하는 도구별 설정 예시입니다. Codex·Claude Code 등에서도 사용 도구의 파일 접근 설정과 공통 지침이 실제로 반영됐는지 확인합니다.
 
 - 다른 AI 도구에도 같은 두 범위를 별도로 설정하세요. 저장소 밖 개인 볼트는 권한을 주지 않습니다.
 - Gemini CLI에서는 `/memory show`로 `GEMINI.md`가 `AGENTS.md`를 가져왔는지 확인할 수 있습니다.
