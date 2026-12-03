@@ -259,6 +259,16 @@ class VerifyTests(unittest.TestCase):
         self.write('retired/VAULT_REGISTRY.md', empty)
         self.assertIn('index-registry-not-empty', self.run_check(True).stdout)
 
+    def test_claude_search_and_git_visibility_are_separate(self):
+        import json
+        source = SCRIPT.parent.parent
+        config = json.loads((source / '.claude/settings.json').read_text(encoding='utf-8'))
+        self.assertFalse(config['respectGitignore'])
+        deny = set(config['permissions']['deny'])
+        for rule in ['Read(**/.env)', 'Read(**/.env.*)', 'Read(**/*.pem)', 'Read(**/*.key)', 'Read(**/.obsidian/**)', 'Read(**/.git/**)']:
+            self.assertIn(rule, deny)
+        self.assertFalse(any('projects/' in rule for rule in deny))
+
     def test_gemini_search_and_git_visibility_are_separate(self):
         import json
         source = SCRIPT.parent.parent

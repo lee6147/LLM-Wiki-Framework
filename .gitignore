@@ -1,6 +1,7 @@
 # New personal data and code stay untracked by default.
 *
 !*/
+!/.claude/settings.json
 !/.gemini/settings.json
 !/.geminiignore
 !/.gitattributes

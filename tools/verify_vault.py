@@ -154,7 +154,7 @@ def verify(root, public=False):
             fail('manifest-missing', 'tools/PUBLIC_FILES.txt')
         else:
             allowed = set(manifest.read_text(encoding='utf-8').splitlines())
-            policies = ['tools/PUBLIC_FILES.txt', '.gitignore', '.gitattributes', '.geminiignore', '.gemini/settings.json', 'central-vault/VAULT_REGISTRY.md']
+            policies = ['tools/PUBLIC_FILES.txt', '.gitignore', '.gitattributes', '.claude/settings.json', '.geminiignore', '.gemini/settings.json', 'central-vault/VAULT_REGISTRY.md']
             for policy in policies:
                 path = root / policy
                 if path.exists() and not safe_file(path):

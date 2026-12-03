@@ -1,0 +1,15 @@
+{
+  "respectGitignore": false,
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/.obsidian/**)",
+      "Read(**/.git/**)"
+    ]
+  }
+}

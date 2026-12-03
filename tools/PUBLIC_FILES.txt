@@ -1,3 +1,4 @@
+.claude/settings.json
 .gemini/settings.json
 .geminiignore
 .gitattributes

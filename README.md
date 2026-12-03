@@ -10,7 +10,7 @@
 | Claude Code | [CLAUDE.md](CLAUDE.md) | `@AGENTS.md`로 같은 공통 규칙 참조 |
 | Gemini CLI | [GEMINI.md](GEMINI.md) | `@AGENTS.md`로 같은 공통 규칙 참조 |
 
-다른 AI에도 `AGENTS.md`를 먼저 읽도록 요청할 수 있습니다. 실제 파일 읽기·쓰기 권한과 지침 로딩 여부는 사용 도구에서 확인합니다. Gemini CLI용 추가 파일 접근 설정은 [5절](#5-ai-파일-접근과-git-공개-범위)에 설명합니다.
+다른 AI에도 `AGENTS.md`를 먼저 읽도록 요청할 수 있습니다. 실제 파일 읽기·쓰기 권한과 지침 로딩 여부는 사용 도구에서 확인합니다. Claude Code·Gemini CLI용 파일 접근 설정 예시는 [5절](#5-ai-파일-접근과-git-공개-범위)에 설명합니다.
 
 - 개인 주제·프로젝트·강의·논문·데이터셋은 제공하지 않습니다.
 - 문서·양식·검증 도구는 새로 작성했으며 MIT 라이선스를 적용합니다.
@@ -62,6 +62,7 @@ LLM-Wiki-Framework/
 │   ├── CLAUDE.md                         ← Claude Code 진입점 (@AGENTS.md 참조)
 │   ├── GEMINI.md                         ← Gemini CLI 진입점 (@AGENTS.md 참조)
 │   ├── .gitignore                        ← 새 개인 노트를 기본 제외('*')해 Git 유출 방지
+│   ├── .claude/settings.json             ← Claude Code용 파일 탐색·민감 파일 읽기 차단 설정
 │   └── .gemini/settings.json, .geminiignore  ← Gemini CLI용 파일 읽기 범위 설정
 │
 ├── [① 내 중심: central-vault/]           ← 매일 일기를 쓰고 전체 현황을 보는 중앙 허브
@@ -207,11 +208,12 @@ flowchart TB
 | 계층 | 설정 파일 | 동작 방식 |
 | --- | --- | --- |
 | **Git 추적/공개 범위** | `.gitignore`, `tools/PUBLIC_FILES.txt` | `*`로 새 개인 노트를 기본 제외하고, 검토된 공개 파일만 화이트리스트로 추적 |
+| **Claude Code 읽기 범위** | `.claude/settings.json` | `respectGitignore: false`로 개인 기록 탐색을 허용하되, `permissions.deny`로 인증정보(`.env`, `*.key`, `*.pem`)와 기기 상태(`.obsidian/`, `.git/`) 읽기를 차단 |
 | **Gemini CLI 읽기 범위** | `.gemini/settings.json`, `.geminiignore` | `respectGitIgnore: false`로 개인 기록을 읽을 수 있게 하되, `.geminiignore`에서 인증정보(`.env`, `*.key`, `*.pem`)와 기기 상태(`.obsidian/`, `.git/`)를 별도 제외 |
 
-### Gemini CLI 설정 예시 확인
+### 도구별 설정 예시 확인
 
-위 표의 Gemini CLI 설정은 함께 제공하는 도구별 설정 예시입니다. Codex·Claude Code 등에서도 사용 도구의 파일 접근 설정과 공통 지침이 실제로 반영됐는지 확인합니다.
+위 표의 Claude Code·Gemini CLI 설정은 함께 제공하는 도구별 설정 예시입니다. Codex·Cursor 등 다른 AI 도구에서도 사용 도구의 파일 접근 설정과 공통 지침이 실제로 반영됐는지 확인합니다.
 
 - 다른 AI 도구에도 같은 두 범위를 별도로 설정하세요. 저장소 밖 개인 볼트는 권한을 주지 않습니다.
 - Gemini CLI에서는 `/memory show`로 `GEMINI.md`가 `AGENTS.md`를 가져왔는지 확인할 수 있습니다.
