@@ -205,6 +205,7 @@ flowchart TB
    - 프로젝트 생성 예시:
      > "프로젝트 이름과 ID는 제가 정하겠습니다. LAB의 `project-vault` 양식으로 만들고 등록 초안을 보여 주세요."
    - 보관함은 `archive-vault` 양식을 사용합니다.
+   - 영상 클리핑은 [web-clipper 양식](LLM-WIKI-LAB/_TEMPLATES_/web-clipper/README.md)을 복사합니다. 주제 값은 비어 있으며 각자 채웁니다.
    - 실제 자료를 넣기 전에 [가상 연습](reference-lab/README.md)으로 전체 흐름을 따라 해볼 수 있습니다.
 
 6. **리뷰 마감 확인**

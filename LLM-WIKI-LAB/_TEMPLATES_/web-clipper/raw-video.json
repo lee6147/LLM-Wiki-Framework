@@ -1,0 +1,17 @@
+{
+	"schemaVersion": "0.1.0",
+	"name": "RAW · Video",
+	"behavior": "create",
+	"noteContentFormat": "## 왜 담았는지\n- \n\n---\n\n![]({{url}})\n\n{{content}}",
+	"properties": [
+		{ "name": "type", "value": "raw", "type": "text" },
+		{ "name": "created", "value": "{{date|date:\"YYYY-MM-DD\"}}", "type": "date" },
+		{ "name": "tags", "value": "raw", "type": "multitext" },
+		{ "name": "status", "value": "unread", "type": "text" },
+		{ "name": "source", "value": "{{url}}", "type": "text" },
+		{ "name": "topic", "value": "", "type": "text" }
+	],
+	"triggers": ["youtube.com", "youtu.be", "vimeo.com"],
+	"noteNameFormat": "{{date|date:\"YYYY-MM-DD\"}} [{{author|default:\"Video\"}}] {{title|safe_name}}",
+	"path": "raw/Videos"
+}
