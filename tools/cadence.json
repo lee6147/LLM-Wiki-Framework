@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Seoul",
+  "utc_offset_hours": 9,
+  "routines": [
+    {
+      "id": "weekly_review",
+      "label": "주간 리뷰",
+      "cadence_type": "weekly_weekday",
+      "weekday": 6,
+      "lead_days": 1,
+      "grace_days": 0,
+      "detector": {
+        "kind": "iso_week_file",
+        "dir": "Ark/기록-인사이트/Reviews",
+        "pattern": "^(?P<year>\\d{4})-W(?P<week>\\d{2})\\.md$"
+      },
+      "template": "LLM-WIKI-LAB/_TEMPLATES_/notes/Weekly.md",
+      "target_hint": "central-vault/Ark/기록-인사이트/Reviews/{period}.md"
+    },
+    {
+      "id": "monthly_review",
+      "label": "월간 리뷰",
+      "cadence_type": "monthly_after_end",
+      "due_day": 1,
+      "lead_days": 1,
+      "grace_days": 2,
+      "detector": {
+        "kind": "year_month_file",
+        "dir": "Ark/기록-인사이트/Reviews",
+        "pattern": "^(?P<year>\\d{4})-(?P<month>\\d{2})\\.md$"
+      },
+      "template": "LLM-WIKI-LAB/_TEMPLATES_/notes/Monthly.md",
+      "target_hint": "central-vault/Ark/기록-인사이트/Reviews/{period}.md"
+    },
+    {
+      "id": "weekly_lint",
+      "label": "주간 lint",
+      "cadence_type": "weekly_weekday",
+      "weekday": 6,
+      "lead_days": 1,
+      "grace_days": 0,
+      "detector": {
+        "kind": "archive_log_action",
+        "file": "Archive/log.md",
+        "action": "lint"
+      },
+      "template": "LLM-WIKI-LAB/.agents/skills/lint/SKILL.md",
+      "target_hint": "central-vault/Archive/log.md"
+    }
+  ]
+}

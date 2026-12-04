@@ -73,6 +73,11 @@
 !/reference-lab/examples/리뷰.md
 !/reference-lab/examples/위키.md
 !/tools/PUBLIC_FILES.txt
+!/tools/cadence.json
+!/tools/check_cadence.py
+!/tools/collect_monthly_facts.py
+!/tools/test_check_cadence.py
+!/tools/test_collect_monthly_facts.py
 !/reference-lab/automation/.claude/hooks/record-write.py
 !/reference-lab/automation/.claude/settings.json
 !/reference-lab/automation/.claude/skills/lab-wiki-note/SKILL.md

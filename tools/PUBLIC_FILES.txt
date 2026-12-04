@@ -83,6 +83,11 @@ reference-lab/obsidian-skills/obsidian-markdown-structure/SKILL.md
 reference-lab/obsidian-skills/obsidian-mermaid/SKILL.md
 reference-lab/obsidian-skills/obsidian-yaml-frontmatter/SKILL.md
 tools/PUBLIC_FILES.txt
+tools/cadence.json
+tools/check_cadence.py
+tools/collect_monthly_facts.py
+tools/test_check_cadence.py
+tools/test_collect_monthly_facts.py
 tools/test_practice_hook.py
 tools/test_verify_vault.py
 tools/verify_vault.py

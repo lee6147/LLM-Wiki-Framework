@@ -96,7 +96,7 @@ LLM-Wiki-Framework/
 └── [④ 연습 · 문서 · 안전장치]
     ├── reference-lab/                    ← 가상 예제로 흐름을 미리 대조해 보는 연습실
     ├── docs/                             ← 운영 경계 · 배포 구조 · 공개 절차 · 검증 범위 안내
-    └── tools/                            ← 읽기 전용 검사기 (verify_vault.py, 테스트, PUBLIC_FILES.txt)
+    └── tools/                            ← 읽기 전용 검사·주기 점검·월간 집계 (verify_vault.py, check_cadence.py, collect_monthly_facts.py)
 ```
 
 ---
@@ -233,6 +233,10 @@ python -m unittest discover -s tools -v
 
 # 3. 공개 파일과 전체 Git 이력 검사 (개인화된 등록부는 공개 모드에서 실패합니다)
 python tools/verify_vault.py --public
+
+# 4. 빈 중앙 볼트의 주기 점검과 월간 사실 집계 (읽기 전용)
+python tools/check_cadence.py --format banner
+python tools/collect_monthly_facts.py --month YYYY-MM --format markdown
 ```
 
 - 링크 검사는 공백·제목 없는 단순 인라인 상대 Markdown 파일 링크만 지원합니다.

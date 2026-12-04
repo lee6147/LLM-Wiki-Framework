@@ -67,6 +67,9 @@
 - 프로젝트 주간: Calendar/Weekly/YYYY-Www.md. 월간: Calendar/Monthly/YYYY-MM.md.
 - 중앙 통합 주간: Ark/기록-인사이트/Reviews/YYYY-Www.md. 월간: 같은 폴더 YYYY-MM.md.
 - 주차는 ISO 주차 연도·주 번호(예: 2026-W01)를 씁니다. 연말에는 달력 연도와 다를 수 있습니다.
+- 일간 노트·산출물·Archive/log.md는 달력 월(YYYY-MM-01부터 말일)에 넣습니다. 주간 리뷰 YYYY-Www.md는 그 주 토요일이 들어 있는 달에 넣습니다. 토요일이 다른 달에 있는 날짜는 월간 리뷰의 경계 줄에만 적고, 주간 합계와 다시 더하지 않습니다.
+- 마감 확인은 읽기 전용 `python tools/check_cadence.py`입니다. 기본 루틴은 중앙 주간 리뷰, 중앙 월간 리뷰, 주간 lint 세 가지입니다. tools/cadence.json에 start_date가 없고 해당 기록이 아직 없으면 기한 초과로 세지 않습니다. 첫 기록이 생긴 뒤부터, 또는 start_date를 적은 뒤부터 마감을 계산합니다. 프로젝트 볼트의 주간·월간 파일은 여기서 기한 초과로 세지 않고, `python tools/collect_monthly_facts.py --month YYYY-MM`이 사실로만 나열합니다.
+- Archive/log.md가 없어도 두 명령은 멈추지 않습니다. 테마, 한 문장, 잘한 점과 아쉬운 점, 다음 달 우선순위는 사용자가 직접 적습니다.
 - LAB의 _TEMPLATES_/notes/에 있는 Task.md, Weekly.md, Monthly.md, Integrated-Review.md를 씁니다.
 - 프로젝트 Daily와 실제 산출물을 확인한 뒤 active 프로젝트들의 근거를 중앙에서 비교합니다. 기록이 없으면 기록 없음으로 쓰고 임의 점수·평균을 만들지 않습니다.
 
