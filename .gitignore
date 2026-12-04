@@ -73,6 +73,20 @@
 !/reference-lab/examples/리뷰.md
 !/reference-lab/examples/위키.md
 !/tools/PUBLIC_FILES.txt
+!/reference-lab/automation/.claude/hooks/record-write.py
+!/reference-lab/automation/.claude/settings.json
+!/reference-lab/automation/.claude/skills/lab-wiki-note/SKILL.md
+!/reference-lab/automation/.mcp.json
+!/reference-lab/automation/README.md
+!/reference-lab/automation/observation.md
+!/reference-lab/obsidian-skills/LICENSE
+!/reference-lab/obsidian-skills/README.md
+!/reference-lab/obsidian-skills/obsidian-canvas/SKILL.md
+!/reference-lab/obsidian-skills/obsidian-links/SKILL.md
+!/reference-lab/obsidian-skills/obsidian-markdown-structure/SKILL.md
+!/reference-lab/obsidian-skills/obsidian-mermaid/SKILL.md
+!/reference-lab/obsidian-skills/obsidian-yaml-frontmatter/SKILL.md
+!/tools/test_practice_hook.py
 !/tools/test_verify_vault.py
 !/tools/verify_vault.py
 

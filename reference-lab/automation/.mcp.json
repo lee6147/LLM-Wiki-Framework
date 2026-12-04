@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wiki-demo-time": {
+      "command": "uvx",
+      "args": ["mcp-server-time==2026.11.27"]
+    }
+  }
+}

@@ -2,6 +2,9 @@
 
 아래는 수동으로 따라 하며 대조하는 예제입니다. 실제 개인 기록을 사용하지 않습니다.
 
+- [스킬·훅·MCP 실습](automation/README.md)에서 가상 자료로 위키 노트를 만들고 자동화를 확인할 수 있습니다.
+- [Obsidian 공개 스킬 5종](obsidian-skills/README.md)은 설치 방법과 원본 라이선스를 함께 제공합니다.
+
 1. LAB의 project-vault 양식으로 projects/garden/을 만들고 가상 ID garden을 등록합니다. 같은 방식으로 projects/reading/을 추가할 수 있습니다. 사용자 승인 후 active로 전환합니다. 보관함은 archive-vault 양식으로 archives/collection/에 만들고 archive 유형으로 등록합니다. 이는 가상 연습 이름이며 기본 등록은 아닙니다.
 2. [관찰 원자료](examples/관찰.md)를 garden/raw/에 보존했다고 가정합니다. /ingest로 wiki에 [한 번의 관찰만 정리](examples/위키.md)하고 INDEX와 log.md를 갱신합니다. “매일 물을 줘야 하나요?”에는 근거가 부족하다고 답해야 합니다.
 3. 가상 일기 “정원 자료를 확인했다. 독서 메모를 정리했다. 개인 병원 일정이 있었다.”를 중앙에 그대로 보존합니다. 분류표를 승인한 후에만 업무 사실을 해당 active project로 발췌합니다. 병원 일정은 전달하지 않고 보관함에도 자동 배분하지 않습니다.
