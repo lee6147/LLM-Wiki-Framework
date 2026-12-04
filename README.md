@@ -15,6 +15,7 @@
 - 개인 주제·프로젝트·강의 원본·논문·데이터셋은 제공하지 않습니다.
 - 자체 문서·양식·예제·검증 도구에는 저장소의 MIT 라이선스를 적용합니다. 함께 제공하는 Obsidian 스킬은 [별도 저작권 표시와 MIT 라이선스](reference-lab/obsidian-skills/LICENSE)를 따릅니다.
 - `/ingest`, `/query`, `/lint`, `/log`, `/diary-route`는 **AI 보조 절차 이름**이며 자동 명령이나 백그라운드 실행기를 설치하지 않습니다. 모든 볼트 간 전달은 사용자 확인 후 진행합니다.
+- 주간·월간 마감과 월간 사실 집계는 `python tools/check_cadence.py`, `python tools/collect_monthly_facts.py`로 읽기만 합니다. 노트를 수정하거나 작업 스케줄러를 설치하지 않습니다.
 - [스킬·훅·MCP 실습](reference-lab/automation/README.md)은 가상 자료로 위키 노트를 만들고, Claude Code 저장 훅과 시간 MCP를 확인하는 별도 예제입니다.
 
 ---
@@ -53,7 +54,7 @@ flowchart TB
 
 ## 2. 디렉토리 구조 (사용 흐름순)
 
-폴더가 많아 보이지만, 실제 사용 흐름은 **① 중앙에 기록 → ② LAB 양식으로 프로젝트/보관함 추가 → ③ 도구로 안전 검사** 순서로 단순합니다.
+폴더가 많아 보이지만, 실제 사용 흐름은 **① 중앙에 기록 → ② LAB 양식으로 프로젝트/보관함 추가 → ③ 도구로 안전 검사와 리뷰 마감 확인** 순서로 단순합니다.
 
 ```text
 LLM-Wiki-Framework/
@@ -76,7 +77,7 @@ LLM-Wiki-Framework/
 │   │   └── 기록-인사이트/
 │   │       ├── 일기-원본/                 ← 일기 전문을 손대지 않고 그대로 보관 (YYYY-MM-DD.md)
 │   │       ├── Daily/                    ← 프로젝트에서 승인되어 올라온 세션 보고 누적
-│   │       └── Reviews/                  ← active 프로젝트들을 묶어 보는 통합 주간·월간 리뷰
+│   │       └── Reviews/                  ← 통합 주간·월간 리뷰 (주간 파일은 토요일 귀속)
 │   ├── Archive/
 │   │   ├── raw/ → wiki/                  ← 중앙 공용 원자료 보존 및 근거 위키
 │   └── Outputs/                          ← 내가 확인한 최종 산출물
@@ -96,7 +97,7 @@ LLM-Wiki-Framework/
 └── [④ 연습 · 문서 · 안전장치]
     ├── reference-lab/                    ← 가상 예제로 흐름을 미리 대조해 보는 연습실
     ├── docs/                             ← 운영 경계 · 배포 구조 · 공개 절차 · 검증 범위 안내
-    └── tools/                            ← 읽기 전용 검사·주기 점검·월간 집계 (verify_vault.py, check_cadence.py, collect_monthly_facts.py)
+    └── tools/                            ← 읽기 전용 검사·주기 점검·월간 집계 (verify_vault.py, check_cadence.py, collect_monthly_facts.py, cadence.json)
 ```
 
 ---
@@ -164,6 +165,16 @@ flowchart TB
 | `/diary-route` | 중앙 일기 원문을 보존하고 승인된 업무 사실만 발췌 전달 | 중앙 → `active` 프로젝트 |
 | `/log` | 프로젝트 작업·산출물을 2~3줄로 압축해 프로젝트·중앙에 동기화 기록 | `active` 프로젝트 → 중앙 |
 
+### 3.5 주간·월간 리뷰 마감
+
+중앙 주간 리뷰는 `central-vault/Ark/기록-인사이트/Reviews/YYYY-Www.md`, 월간 리뷰는 같은 폴더의 `YYYY-MM.md`입니다. 양식은 `LLM-WIKI-LAB/_TEMPLATES_/notes/Weekly.md`와 `Monthly.md`입니다.
+
+- 일간 노트, 산출물, `Archive/log.md`는 달력 월(`YYYY-MM-01`부터 말일)에 넣습니다. 주간 리뷰는 그 주 **토요일**이 들어 있는 달에 넣습니다. 토요일이 다른 달에 있는 날짜는 월간 양식의 경계 줄에만 적고, 주간 합계와 다시 더하지 않습니다.
+- 마감 확인은 읽기 전용 `python tools/check_cadence.py`입니다. 기본 루틴은 중앙 주간 리뷰, 중앙 월간 리뷰, 주간 lint 세 가지이며 규칙은 `tools/cadence.json`에 있습니다. `start_date`가 없고 해당 기록이 아직 없으면 기한 초과로 세지 않습니다. 첫 기록이 생긴 뒤부터, 또는 `start_date`를 적은 뒤부터 마감을 계산합니다.
+- 월간 리뷰를 쓰기 전에 `python tools/collect_monthly_facts.py`로 일간·주간·산출물·원장·active 프로젝트 기록을 읽습니다. `--month`를 생략하면 고정 시계 기준 전달입니다. 테마, 한 문장, 잘한 점과 아쉬운 점, 다음 달 우선순위는 스크립트가 채우지 않습니다.
+- 일상적인 월간 근거는 `Monthly.md`에 적습니다. `Integrated-Review.md`는 분기나 공식 마일스톤을 같은 기준으로 볼 때 씁니다.
+- 프로젝트 볼트의 주간·월간 파일은 사실 목록에만 나옵니다. 기한 초과 판정에는 넣지 않습니다.
+
 ---
 
 ## 4. 시작하기
@@ -195,6 +206,14 @@ flowchart TB
      > "프로젝트 이름과 ID는 제가 정하겠습니다. LAB의 `project-vault` 양식으로 만들고 등록 초안을 보여 주세요."
    - 보관함은 `archive-vault` 양식을 사용합니다.
    - 실제 자료를 넣기 전에 [가상 연습](reference-lab/README.md)으로 전체 흐름을 따라 해볼 수 있습니다.
+
+6. **리뷰 마감 확인**
+   - 기록이 생기기 전에는 주기 점검이 기한 초과를 내지 않습니다.
+   ```bash
+   python tools/check_cadence.py --format banner
+   python tools/collect_monthly_facts.py --format markdown
+   ```
+   - 특정 달은 `--month 2026-11`처럼 `YYYY-MM`을 실제 값으로 바꿉니다. `YYYY-MM` 글자 그대로는 오류입니다.
 
 볼트 구조가 어긋났다면 AI에게 “이 볼트를 LAB 기준으로 점검하고, 영향받는 경로와 수정안을 먼저 보여 주세요”라고 요청하세요. AI는 [LAB 구조 점검 기준](LLM-WIKI-LAB/FRAMEWORK.md#구조-점검-기준)과 [중앙 재정렬 절차](central-vault/VAULT_WORKFLOW.md#구조-설계와-재정렬)를 따릅니다.
 
@@ -234,9 +253,9 @@ python -m unittest discover -s tools -v
 # 3. 공개 파일과 전체 Git 이력 검사 (개인화된 등록부는 공개 모드에서 실패합니다)
 python tools/verify_vault.py --public
 
-# 4. 빈 중앙 볼트의 주기 점검과 월간 사실 집계 (읽기 전용)
+# 4. 빈 중앙 볼트의 주기 점검과 월간 사실 집계 (읽기 전용, 평소 확인과 동일)
 python tools/check_cadence.py --format banner
-python tools/collect_monthly_facts.py --month YYYY-MM --format markdown
+python tools/collect_monthly_facts.py --format markdown
 ```
 
 - 링크 검사는 공백·제목 없는 단순 인라인 상대 Markdown 파일 링크만 지원합니다.
